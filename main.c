@@ -16,6 +16,15 @@ typedef struct RectangularEntity
 
 } RectangularEntity;
 
+typedef struct Player
+{
+	int score;
+} Player;
+
+typedef struct Pigs
+{
+	int toughness;
+} Pigs;
 
 typedef enum Mass
 {
@@ -24,7 +33,20 @@ typedef enum Mass
 	MASS_HEAVY
 } Mass;
 
-
+float DensityGravityScaleSetUp(Mass massType)
+{
+	switch (massType)
+	{
+	case MASS_STATIC:
+		return 0.0f;
+	case MASS_LIGHT:
+		return 1.0f;
+	case MASS_HEAVY:
+		return 3.0f;
+	default:
+		return 1.0f; 
+	}
+}
 
 typedef struct Entity
 {
@@ -40,6 +62,11 @@ typedef struct Entity
 		CircularEntity circle;
 		RectangularEntity rectangle;
 	} shape;
+	union
+	{
+		Player player;
+		Pigs pigs;
+	};
 	void (*draw)(const struct Entity* entity); //void pointer to draw function
 	void (*destroy)(struct Entity* entity); //void pointer to destroy function
 	void (*clicked)(struct Entity* entity); //void pointer to clicked function	
@@ -258,10 +285,14 @@ int main(void)
 		slingShotBodyDef.position = (b2Pos){220.0f,ground.y - slingShotExtent.y};
 		slingshotEntity->massType = MASS_STATIC;
 		slingShotBodyDef.type = slingshotEntity->massType == MASS_STATIC ? b2_staticBody : b2_dynamicBody;
+
 		slingshotEntity->bodyId = b2CreateBody(worldId, &slingShotBodyDef);
 		slingshotEntity->isActive = true;
 		slingshotEntity->color = BEIGE;
 		slingshotEntity->draw = DrawBoxEntity;
+
+		
+
 		b2Polygon slingPolygon = b2MakeBox(slingShotExtent.x, slingShotExtent.y);
 		b2CreatePolygonShape(slingshotEntity->bodyId, &slingShotShapeDef, &slingPolygon);
 
@@ -270,13 +301,17 @@ int main(void)
 		b2BodyDef birdBodyDef = b2DefaultBodyDef();
 		circleBirdEntity->massType = MASS_LIGHT;
 		birdBodyDef.type = circleBirdEntity->massType == MASS_STATIC ? b2_staticBody : b2_dynamicBody;
-		birdBodyDef.position = (b2Pos){ 220.0f, ground.y - slingShotExtent.y - 100.0f };
+		birdBodyDef.position = (b2Pos){ 220.0f, ground.y - slingShotExtent.y - 300.0f };
+		birdBodyDef.gravityScale = DensityGravityScaleSetUp(circleBirdEntity->massType);
 		circleBirdEntity->bodyId = b2CreateBody(worldId, &birdBodyDef);
 		circleBirdEntity->draw = DrawCircleEntity;
 		circleBirdEntity->color = RED;
 		circleBirdEntity->shape.circle.radius = 25.0f;
 		circleBirdEntity->isActive = true;
+
 		b2ShapeDef birdShapeDef = b2DefaultShapeDef();
+		
+		birdShapeDef.density = DensityGravityScaleSetUp(circleBirdEntity->massType);
 		b2Circle birdCircle = { 0 };
 		birdCircle.radius = circleBirdEntity->shape.circle.radius;
 		b2CreateCircleShape(circleBirdEntity->bodyId, &birdShapeDef, &birdCircle);
