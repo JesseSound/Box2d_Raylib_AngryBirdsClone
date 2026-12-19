@@ -15,7 +15,12 @@ typedef struct RectangularEntity
 	b2Vec2 AABBExtent;
 
 } RectangularEntity;
-
+typedef enum ShapeType
+{
+	SHAPE_NONE,
+	SHAPE_CIRCLE,
+	SHAPE_RECTANGLE
+} ShapeType;
 typedef struct Player
 {
 	int score;
@@ -24,6 +29,7 @@ typedef struct Player
 typedef struct Pigs
 {
 	int toughness;
+	int scoreValue;
 } Pigs;
 
 typedef enum Mass
@@ -51,12 +57,14 @@ float DensityGravityScaleSetUp(Mass massType)
 typedef struct Entity
 {
 	b2BodyId bodyId;
+	b2ShapeId shapeId;
 	b2Vec2 extent;
 	Texture texture;
 	Color color;
 	bool isActive;
 	b2BodyDef bodyDef;
 	Mass massType;
+	ShapeType shapeType;
 	union //babies first C union
 	{
 		CircularEntity circle;
@@ -66,7 +74,7 @@ typedef struct Entity
 	{
 		Player player;
 		Pigs pigs;
-	};
+	} user_data;
 	void (*draw)(const struct Entity* entity); //void pointer to draw function
 	void (*destroy)(struct Entity* entity); //void pointer to destroy function
 	void (*clicked)(struct Entity* entity); //void pointer to clicked function	
@@ -134,27 +142,68 @@ void DestroyEntity(Entity* entity)
 		return;
 	}
 }
+
+void Drag(Entity* entity)
+{
+	//static variables to keep track of dragging state across function calls
+	static bool isDragging = false;
+	static b2Pos originalPosition;
+	static Vector2 mouseStart;
+	static bool canbeDragged = true;
+	Vector2 mouse = GetMousePosition();
+
+	if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+	{
+		if (b2Shape_TestPoint(entity->shapeId, (b2Pos) { mouse.x, mouse.y }))
+		{
+			originalPosition = b2Body_GetPosition(entity->bodyId);
+			mouseStart = mouse;
+			isDragging = true;
+			b2Body_Disable(entity->bodyId);
+		}
+	}
+
+	if (!isDragging)
+		return;
+
+	b2Pos currentPosition = {originalPosition.x + (mouse.x - mouseStart.x),originalPosition.y + (mouse.y - mouseStart.y)};
+
+	b2Body_SetTransform(entity->bodyId, currentPosition,b2Body_GetRotation(entity->bodyId));
+	
+	if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT))
+	{
+		float power = 11.0f;
+
+		b2Vec2 velocity = {
+			(originalPosition.x - currentPosition.x) * power,
+			(originalPosition.y - currentPosition.y) * power
+		};
+
+		b2Body_Enable(entity->bodyId);
+		b2Body_SetType(entity->bodyId, b2_dynamicBody);
+		b2Body_SetAwake(entity->bodyId, true);
+		b2Body_SetLinearVelocity(entity->bodyId, velocity);
+
+		isDragging = false;
+		entity->clicked = NULL;
+	}
+}
 Entity* CreateEntity(void)
 {
 	if (entityCount >= MAX_ENTITIES)
 		return NULL;
-
 	Entity* entity = malloc(sizeof(Entity));
-
 	if (entity == NULL)
 		return NULL;
-
 	*entity = (Entity){ 0 };
-
 	entity->isActive = true;
 	entity->destroy = DestroyEntity;
-
 	entities[entityCount++] = entity;
 
 	return entity;
 }
 
-void C_Remove_If(void) //I liked the C++ remove_if algorithm lol and wanted it still. T
+void C_Remove_If(void) //I liked the C++ remove_if algorithm lol and wanted it still. although i guess not technically the same 
 {
 	for (int i = entityCount - 1; i >= 0; i--)
 	{
@@ -166,26 +215,42 @@ void C_Remove_If(void) //I liked the C++ remove_if algorithm lol and wanted it s
 		}
 	}
 }
-//void DrawEntity(const Entity* entity)
-//{
-//	// The boxes were created centered on the bodies, but raylib draws textures starting at the top left corner.
-//	// b2Body_GetWorldPoint gets the top left corner of the box accounting for rotation.
-//	b2Vec2 p = b2Body_GetWorldPoint(entity->bodyId, (b2Vec2) { -entity->extent.x, -entity->extent.y });
-//	b2Rot rotation = b2Body_GetRotation(entity->bodyId);
-//	float radians = b2Rot_GetAngle(rotation);
-//
-//	Vector2 ps = {p.x, p.y};
-//	DrawTextureEx(entity->texture, ps, RAD2DEG * radians, 1.0f, WHITE);
-//
-//	// I used these circles to ensure the coordinates are correct
-//	//DrawCircleV(ps, 5.0f, BLACK);
-//	//p = b2Body_GetWorldPoint(entity->bodyId, (b2Vec2){0.0f, 0.0f});
-//	//ps = (Vector2){ p.x, p.y };
-//	//DrawCircleV(ps, 5.0f, BLUE);
-//	//p = b2Body_GetWorldPoint(entity->bodyId, (b2Vec2){ entity->extent.x, entity->extent.y });
-//	//ps = (Vector2){ p.x, p.y };
-//	//DrawCircleV(ps, 5.0f, RED);
-//}
+
+
+void CreatePlayer(Entity* player, ShapeType newType)
+{
+	player->clicked = Drag;
+
+	if (newType == SHAPE_CIRCLE)
+	{
+		b2Circle circle = { 0 };
+		circle.radius = 25.0f;
+		b2Shape_SetCircle(player->shapeId, &circle);
+		player->shape.circle.radius = circle.radius;
+		player->draw = DrawCircleEntity;
+		player->color = RED;
+		player->massType = MASS_LIGHT;
+		player->shapeType = SHAPE_CIRCLE;
+	}
+	else if (newType == SHAPE_RECTANGLE)
+	{
+		b2Vec2 extent = { 25.0f, 25.0f };
+		b2Polygon square = b2MakeBox(extent.x, extent.y);
+		b2Shape_SetPolygon(player->shapeId, &square);
+		player->shape.rectangle.AABBExtent = extent;
+		player->draw = DrawBoxEntity;
+		player->color = YELLOW;
+		player->massType = MASS_HEAVY;
+		player->shapeType = SHAPE_RECTANGLE;
+	}
+
+	player->shapeType = newType;
+	b2Body_UpdateMassFromShapes(player->bodyId);
+	b2Body_SetAwake(player->bodyId, true);
+}
+
+
+
 
 #define GROUND_COUNT 14
 #define BOX_COUNT 10
@@ -280,7 +345,7 @@ int main(void)
 	Entity* slingshotEntity = CreateEntity();
 		b2BodyDef slingShotBodyDef = b2DefaultBodyDef();
 		b2Vec2 slingShotExtent = { 10.0f, 60.0f };
-		b2ShapeDef slingShotShapeDef = b2DefaultShapeDef();
+		
 		slingshotEntity->shape.rectangle.AABBExtent = slingShotExtent;
 		slingShotBodyDef.position = (b2Pos){220.0f,ground.y - slingShotExtent.y};
 		slingshotEntity->massType = MASS_STATIC;
@@ -293,34 +358,21 @@ int main(void)
 
 		
 
-		b2Polygon slingPolygon = b2MakeBox(slingShotExtent.x, slingShotExtent.y);
-		b2CreatePolygonShape(slingshotEntity->bodyId, &slingShotShapeDef, &slingPolygon);
 
-
-	Entity* circleBirdEntity = CreateEntity();
+	Entity* playerBirdEntity = CreateEntity();
 		b2BodyDef birdBodyDef = b2DefaultBodyDef();
-		circleBirdEntity->massType = MASS_LIGHT;
-		birdBodyDef.type = circleBirdEntity->massType == MASS_STATIC ? b2_staticBody : b2_dynamicBody;
-		birdBodyDef.position = (b2Pos){ 220.0f, ground.y - slingShotExtent.y - 300.0f };
-		birdBodyDef.gravityScale = DensityGravityScaleSetUp(circleBirdEntity->massType);
-		circleBirdEntity->bodyId = b2CreateBody(worldId, &birdBodyDef);
-		circleBirdEntity->draw = DrawCircleEntity;
-		circleBirdEntity->color = RED;
-		circleBirdEntity->shape.circle.radius = 25.0f;
-		circleBirdEntity->isActive = true;
-
+		playerBirdEntity->massType = MASS_LIGHT;
+		playerBirdEntity->shapeType = SHAPE_CIRCLE;
+		birdBodyDef.type = b2_staticBody;
+		birdBodyDef.position = (b2Pos){ 220.0f, ground.y - slingShotExtent.y - 60.0f };
+		birdBodyDef.gravityScale = DensityGravityScaleSetUp(playerBirdEntity->massType);
+		playerBirdEntity->bodyId = b2CreateBody(worldId, &birdBodyDef);
 		b2ShapeDef birdShapeDef = b2DefaultShapeDef();
-		
-		birdShapeDef.density = DensityGravityScaleSetUp(circleBirdEntity->massType);
+		birdShapeDef.density = DensityGravityScaleSetUp(playerBirdEntity->massType);
 		b2Circle birdCircle = { 0 };
-		birdCircle.radius = circleBirdEntity->shape.circle.radius;
-		b2CreateCircleShape(circleBirdEntity->bodyId, &birdShapeDef, &birdCircle);
-		
-
-
-
-
-
+		birdCircle.radius = playerBirdEntity->shape.circle.radius;
+		playerBirdEntity->shapeId = b2CreateCircleShape(playerBirdEntity->bodyId, &birdShapeDef, &birdCircle);
+		CreatePlayer(playerBirdEntity, SHAPE_CIRCLE);
 
 
 
@@ -333,13 +385,22 @@ int main(void)
 		{
 			pause = !pause;
 		}
-
+		
 		if (pause == false)
 		{
 			float deltaTime = GetFrameTime();
+			if (IsKeyPressed(KEY_ONE))
+			{
+				CreatePlayer(playerBirdEntity, SHAPE_CIRCLE);
+			}
+
+			if (IsKeyPressed(KEY_TWO))
+			{
+				CreatePlayer(playerBirdEntity, SHAPE_RECTANGLE);
+			}
 			b2World_Step(worldId, deltaTime, 4);
 		}
-
+		
 		BeginDrawing();
 		ClearBackground(DARKGRAY);
 
@@ -351,10 +412,16 @@ int main(void)
 		for (int i = 0; i < entityCount; i++)
 		{
 			Entity* entity = entities[i];
+			if (entity->isActive) {
 
-			if (entity->draw != NULL && entity->isActive)
-			{
-				entity->draw(entity);
+				if (entity->draw != NULL)
+				{
+					entity->draw(entity);
+				}
+				if (entity->clicked != NULL)
+				{
+					entity->clicked(entity);
+				}
 			}
 		}
 
