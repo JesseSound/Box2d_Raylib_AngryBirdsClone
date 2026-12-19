@@ -49,7 +49,7 @@ float DensityGravityScaleSetUp(Mass massType)
 	case MASS_LIGHT:
 		return 5.0f;
 	case MASS_HEAVY:
-		return 20.0f;
+		return 300.0f;
 	default:
 		return 1.0f; 
 	}
@@ -287,6 +287,7 @@ void CreatePlayer(Entity* player, ShapeType newType)
 
 	b2Shape_SetSurfaceMaterial(player->shapeId, &material);
 	player->shapeType = newType;
+	b2Shape_SetDensity(player->shapeId, DensityGravityScaleSetUp(player->massType), false);
 	b2Body_UpdateMassFromShapes(player->bodyId);
 	b2Body_SetAwake(player->bodyId, true);
 }
@@ -442,8 +443,8 @@ int main(void)
 		entity->massType = MASS_LIGHT;
 		entity->draw = DrawCircleEntity;
 		entity->color = LIME;
-		entity->entity_data.pigs.toughness = GetRandomValue(4, 9);
-		entity->entity_data.pigs.scoreValue = GetRandomValue(10, 50);;
+		entity->entity_data.pigs.toughness = GetRandomValue(128, 200);
+		entity->entity_data.pigs.scoreValue = GetRandomValue(10, 50);
 		b2ShapeDef shapeDef = b2DefaultShapeDef();
 		shapeDef.enableHitEvents = true;
 		shapeDef.userData = entity; 
