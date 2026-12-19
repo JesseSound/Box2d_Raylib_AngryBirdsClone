@@ -2,7 +2,7 @@
 #include "box2d/box2d.h"
 
 #include <assert.h>
-
+#define MAX_ENTITIES 256
 
 typedef struct CircularEntity
 {
@@ -12,7 +12,6 @@ typedef struct CircularEntity
 
 typedef struct RectangularEntity
 {
-	Vector2 extent;
 	b2Vec2 AABBExtent;
 
 } RectangularEntity;
@@ -46,12 +45,20 @@ typedef struct Entity
 } Entity;
 void DrawCircleEntity(const Entity* entity)
 {
-	DrawCircleV((Vector2) { b2Body_GetPosition(entity->bodyId).x, b2Body_GetPosition(entity->bodyId).y }, entity->extent.x, entity->color);
+	DrawCircleV((Vector2) { b2Body_GetPosition(entity->bodyId).x, b2Body_GetPosition(entity->bodyId).y }, entity->shape.circle.radius, entity->color);
 }
 
 void DrawBoxEntity(const Entity* entity)
 {
-	DrawRectangle( b2Body_GetPosition(entity->bodyId).x, b2Body_GetPosition(entity->bodyId).y , entity->extent.x * 2.0f, entity->extent.y * 2.0f , entity->color);
+	const b2Vec2 extent = entity->shape.rectangle.AABBExtent;
+	Rectangle rec = { b2Body_GetPosition(entity->bodyId).x, b2Body_GetPosition(entity->bodyId).y, extent.x * 2.0f, extent.y * 2.0f };
+	Vector2 origin = { extent.x, extent.y };
+	b2Rot rotation = b2Body_GetRotation(entity->bodyId);
+
+	float degrees = b2Rot_GetAngle(rotation) * RAD2DEG;
+
+
+	DrawRectanglePro(rec, origin, degrees, entity->color);
 }
 //void DrawEntity(const Entity* entity)
 //{
@@ -97,7 +104,10 @@ int main(void)
 	Texture groundTexture = LoadTexture("ground.png");
 	Texture boxTexture = LoadTexture("box.png");
 
-	b2Vec2 groundExtent = { 0.5f * groundTexture.width, 0.5f * groundTexture.height };
+	Rectangle ground = { 0.0f, height - 100.0f, (float)width, 100.0f };
+
+
+	b2Vec2 groundExtent = { ground.width / (2.0f * GROUND_COUNT), ground.height * 0.5f };
 	b2Vec2 boxExtent = { 0.5f * boxTexture.width, 0.5f * boxTexture.height };
 
 	// These polygons are centered on the origin and when they are added to a body they
@@ -105,19 +115,30 @@ int main(void)
 	b2Polygon groundPolygon = b2MakeBox(groundExtent.x, groundExtent.y);
 	b2Polygon boxPolygon = b2MakeBox(boxExtent.x, boxExtent.y);
 
+	//Potentially Dumb, but I want to keep track of all the entities in one array for future use
+	Entity entities[MAX_ENTITIES] = { 0 };
+	int entityCount = 0;
+
+
+
+
 	Entity groundEntities[GROUND_COUNT] = { 0 };
 	for (int i = 0; i < GROUND_COUNT; ++i)
 	{
-		Entity* entity = groundEntities + i;
+		
+		Entity* entity = &entities[entityCount++];
 		b2BodyDef bodyDef = b2DefaultBodyDef();
-		bodyDef.position = (b2Vec2){ (2.0f * i + 2.0f) * groundExtent.x, height - groundExtent.y - 100.0f};
+		bodyDef.position = (b2Pos){ (ground.x + (2.0f * i + 1.0f) * groundExtent.x), ground.y + groundExtent.y };
 
 		// I used this rotation to test the world to screen transformation
 		//bodyDef.rotation = b2MakeRot(0.25f * b2_pi * i);
-
+		entity->massType = MASS_STATIC;
+		entity->isActive = true;
 		entity->bodyId = b2CreateBody(worldId, &bodyDef);
-		entity->extent = groundExtent;
+		entity->shape.rectangle.AABBExtent = groundExtent;
 		entity->texture = groundTexture;
+		entity->draw = DrawBoxEntity;
+		entity->color = DARKGREEN;
 		b2ShapeDef shapeDef = b2DefaultShapeDef();
 		b2CreatePolygonShape(entity->bodyId, &shapeDef, &groundPolygon);
 	}
@@ -126,27 +147,72 @@ int main(void)
 	int boxIndex = 0;
 	for (int i = 0; i < 4; ++i)
 	{
-		float y = height - groundExtent.y - 100.0f - (2.5f * i + 2.0f) * boxExtent.y - 20.0f;
+		float y = ground.y - 20.0f - boxExtent.y - 2.5f * i * boxExtent.y;
 
 		for (int j = i; j < 4; ++j)
 		{
-			float x = 0.5f * width + (3.0f * j - i - 16.0f) * boxExtent.x;
+			float x = 0.5f * width + (3.0f * j - i - 1.0f) * boxExtent.x;
 			assert(boxIndex < BOX_COUNT);
 
-			Entity* entity = boxEntities + boxIndex;
+			Entity* entity = &entities[entityCount++];
 			b2BodyDef bodyDef = b2DefaultBodyDef();
+			entity->shape.rectangle.AABBExtent = boxExtent;
 			bodyDef.type = b2_dynamicBody;
 			bodyDef.position = (b2Vec2){ x, y };
 			entity->bodyId = b2CreateBody(worldId, &bodyDef);
 			entity->texture = boxTexture;
 			entity->extent = boxExtent;
+			entity->massType = MASS_LIGHT;
+			entity->isActive = true;
 			b2ShapeDef shapeDef = b2DefaultShapeDef();
 			b2CreatePolygonShape(entity->bodyId, &shapeDef, &boxPolygon);
 			entity->draw = DrawBoxEntity;
-			entity->color = GREEN;
+			entity->color = BROWN;
 			boxIndex += 1;
 		}
 	}
+
+
+
+	Entity* slingshotEntity = &entities[entityCount++];
+		b2BodyDef slingShotBodyDef = b2DefaultBodyDef();
+		b2Vec2 slingShotExtent = { 10.0f, 60.0f };
+		slingshotEntity->shape.rectangle.AABBExtent = slingShotExtent;
+		slingShotBodyDef.position = (b2Pos){220.0f,ground.y - slingShotExtent.y};
+		slingshotEntity->bodyId = b2CreateBody(worldId, &slingShotBodyDef);
+		b2ShapeDef slingShotShapeDef = b2DefaultShapeDef();
+		slingshotEntity->massType = MASS_STATIC;
+		slingshotEntity->isActive = true;
+		slingshotEntity->color = BEIGE;
+		slingshotEntity->draw = DrawBoxEntity;
+		b2Polygon slingPolygon = b2MakeBox(slingShotExtent.x, slingShotExtent.y);
+		b2CreatePolygonShape(slingshotEntity->bodyId, &slingShotShapeDef, &slingPolygon);
+
+
+	Entity* circleBirdEntity = &entities[entityCount++];
+		b2BodyDef birdBodyDef = b2DefaultBodyDef();
+		birdBodyDef.type = b2_dynamicBody;
+		birdBodyDef.position = (b2Pos){ 220.0f, ground.y - slingShotExtent.y - 20.0f };
+		circleBirdEntity->bodyId = b2CreateBody(worldId, &birdBodyDef);
+		circleBirdEntity->shape.circle.radius = 20.0f;
+		circleBirdEntity->draw = DrawCircleEntity;
+		circleBirdEntity->color = RED;
+		circleBirdEntity->shape.circle.radius = 25.0f;
+		circleBirdEntity->massType = MASS_LIGHT;
+		circleBirdEntity->isActive = true;
+		b2ShapeDef birdShapeDef = b2DefaultShapeDef();
+		b2Circle birdCircle = { 0 };
+		birdCircle.radius = circleBirdEntity->shape.circle.radius;
+		b2CreateCircleShape(circleBirdEntity->bodyId, &birdShapeDef, &birdCircle);
+		Entity* entity = &entities[entityCount++];
+
+
+
+
+
+
+
+
 
 	bool pause = false;
 
@@ -166,28 +232,23 @@ int main(void)
 		BeginDrawing();
 		ClearBackground(DARKGRAY);
 
-		const char* message = "Hello Box2D!";
+		const char* message = "Angry Birbs";
 		int fontSize = 36;
-		int textWidth = MeasureText("Hello Box2D!", fontSize);
+		int textWidth = MeasureText("Angry Birbs", fontSize);
 		DrawText(message, (width - textWidth) / 2, 50, fontSize, LIGHTGRAY);
 
-		for (int i = 0; i < GROUND_COUNT; ++i)
+		for (int i = 0; i < entityCount; i++)
 		{
-			Entity* entity = groundEntities + i;
-			if (entity->draw != NULL)
+			Entity* entity = &entities[i];
+
+			if (entity->draw != NULL && entity->isActive)
 			{
 				entity->draw(entity);
 			}
 		}
 
-		for (int i = 0; i < BOX_COUNT; ++i)
-		{
-			Entity* entity = boxEntities + i;
-			if (entity->draw != NULL)
-			{
-				entity->draw(entity);
-			}
-		}
+
+
 
 		EndDrawing();
 	}
