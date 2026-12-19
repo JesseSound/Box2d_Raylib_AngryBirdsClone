@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "game.dir\\Debug\\types.obj",
+            "outputs": [
+                "game.dir\\Debug\\types.h.obj.dt.module.json",
+                "game.dir\\Debug\\types.h.obj.dt.d.json"
+            ],
+            "requires": []
+        }
+    ]
+}

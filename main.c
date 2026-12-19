@@ -1,6 +1,6 @@
 #include "raylib.h"
 #include "box2d/box2d.h"
-
+#include <stdlib.h> 
 #include <assert.h>
 #define MAX_ENTITIES 256
 
@@ -41,7 +41,9 @@ typedef struct Entity
 		RectangularEntity rectangle;
 	} shape;
 	void (*draw)(const struct Entity* entity); //void pointer to draw function
-
+	void (*destroy)(struct Entity* entity); //void pointer to destroy function
+	void (*clicked)(struct Entity* entity); //void pointer to clicked function	
+	void (*on_hit)(struct Entity* entity); //void pointer to collided function
 } Entity;
 void DrawCircleEntity(const Entity* entity)
 {
@@ -59,6 +61,83 @@ void DrawBoxEntity(const Entity* entity)
 
 
 	DrawRectanglePro(rec, origin, degrees, entity->color);
+}
+
+//Potentially Dumb, but I want to keep track of all the entities in one array for future use
+//array of pointers to entities, initialized to NULL
+// Relevant Articles I "Borrow" from (for personal use when I come back to this code in the future) but also maybe academic integrity?:
+// 
+//https://www.geeksforgeeks.org/c/dynamic-array-in-c/ 
+//https://stackoverflow.com/questions/15397728/c-pointer-to-array-of-pointers-to-structures-allocation-deallocation-issues
+//https://stackoverflow.com/questions/27423090/move-remove-an-element-in-one-array-into-another
+//https://x.com/tsoding/status/1762386818861863039
+//https://www.reddit.com/r/C_Programming/comments/1ife6cx/how_common_are_dynamic_arrays_in_c/
+
+
+
+static Entity* entities[MAX_ENTITIES] = { 0 };
+static int entityCount = 0;
+
+
+void DestroyEntity(Entity* entity)
+{
+	if (entity == NULL)
+		return;
+
+	for (int i = 0; i < entityCount; i++)
+	{
+		if (entities[i] != entity)
+			continue;
+
+		if (b2Body_IsValid(entity->bodyId)) {
+			b2DestroyBody(entity->bodyId);
+		}
+
+		// Shift remaining pointers down
+		for (int j = i; j < entityCount - 1; j++)
+		{
+			entities[j] = entities[j + 1];
+		}
+
+		entityCount--;
+		entities[entityCount] = NULL;
+
+		free(entity);
+
+		return;
+	}
+}
+Entity* CreateEntity(void)
+{
+	if (entityCount >= MAX_ENTITIES)
+		return NULL;
+
+	Entity* entity = malloc(sizeof(Entity));
+
+	if (entity == NULL)
+		return NULL;
+
+	*entity = (Entity){ 0 };
+
+	entity->isActive = true;
+	entity->destroy = DestroyEntity;
+
+	entities[entityCount++] = entity;
+
+	return entity;
+}
+
+void C_Remove_If(void) //I liked the C++ remove_if algorithm lol and wanted it still. T
+{
+	for (int i = entityCount - 1; i >= 0; i--)
+	{
+		Entity* entity = entities[i];
+
+		if (!entity->isActive)
+		{
+			entity->destroy(entity);
+		}
+	}
 }
 //void DrawEntity(const Entity* entity)
 //{
@@ -115,9 +194,6 @@ int main(void)
 	b2Polygon groundPolygon = b2MakeBox(groundExtent.x, groundExtent.y);
 	b2Polygon boxPolygon = b2MakeBox(boxExtent.x, boxExtent.y);
 
-	//Potentially Dumb, but I want to keep track of all the entities in one array for future use
-	Entity entities[MAX_ENTITIES] = { 0 };
-	int entityCount = 0;
 
 
 
@@ -126,14 +202,14 @@ int main(void)
 	for (int i = 0; i < GROUND_COUNT; ++i)
 	{
 		
-		Entity* entity = &entities[entityCount++];
+		Entity* entity = CreateEntity();
 		b2BodyDef bodyDef = b2DefaultBodyDef();
 		bodyDef.position = (b2Pos){ (ground.x + (2.0f * i + 1.0f) * groundExtent.x), ground.y + groundExtent.y };
-
+		
 		// I used this rotation to test the world to screen transformation
 		//bodyDef.rotation = b2MakeRot(0.25f * b2_pi * i);
 		entity->massType = MASS_STATIC;
-		entity->isActive = true;
+		bodyDef.type = entity->massType == MASS_STATIC ? b2_staticBody : b2_dynamicBody;
 		entity->bodyId = b2CreateBody(worldId, &bodyDef);
 		entity->shape.rectangle.AABBExtent = groundExtent;
 		entity->texture = groundTexture;
@@ -154,15 +230,15 @@ int main(void)
 			float x = 0.5f * width + (3.0f * j - i - 1.0f) * boxExtent.x;
 			assert(boxIndex < BOX_COUNT);
 
-			Entity* entity = &entities[entityCount++];
+			Entity* entity = CreateEntity();
 			b2BodyDef bodyDef = b2DefaultBodyDef();
 			entity->shape.rectangle.AABBExtent = boxExtent;
-			bodyDef.type = b2_dynamicBody;
+			entity->massType = MASS_LIGHT;
+			bodyDef.type = entity->massType == MASS_STATIC ? b2_staticBody : b2_dynamicBody;
 			bodyDef.position = (b2Vec2){ x, y };
 			entity->bodyId = b2CreateBody(worldId, &bodyDef);
 			entity->texture = boxTexture;
 			entity->extent = boxExtent;
-			entity->massType = MASS_LIGHT;
 			entity->isActive = true;
 			b2ShapeDef shapeDef = b2DefaultShapeDef();
 			b2CreatePolygonShape(entity->bodyId, &shapeDef, &boxPolygon);
@@ -174,14 +250,15 @@ int main(void)
 
 
 
-	Entity* slingshotEntity = &entities[entityCount++];
+	Entity* slingshotEntity = CreateEntity();
 		b2BodyDef slingShotBodyDef = b2DefaultBodyDef();
 		b2Vec2 slingShotExtent = { 10.0f, 60.0f };
+		b2ShapeDef slingShotShapeDef = b2DefaultShapeDef();
 		slingshotEntity->shape.rectangle.AABBExtent = slingShotExtent;
 		slingShotBodyDef.position = (b2Pos){220.0f,ground.y - slingShotExtent.y};
-		slingshotEntity->bodyId = b2CreateBody(worldId, &slingShotBodyDef);
-		b2ShapeDef slingShotShapeDef = b2DefaultShapeDef();
 		slingshotEntity->massType = MASS_STATIC;
+		slingShotBodyDef.type = slingshotEntity->massType == MASS_STATIC ? b2_staticBody : b2_dynamicBody;
+		slingshotEntity->bodyId = b2CreateBody(worldId, &slingShotBodyDef);
 		slingshotEntity->isActive = true;
 		slingshotEntity->color = BEIGE;
 		slingshotEntity->draw = DrawBoxEntity;
@@ -189,22 +266,21 @@ int main(void)
 		b2CreatePolygonShape(slingshotEntity->bodyId, &slingShotShapeDef, &slingPolygon);
 
 
-	Entity* circleBirdEntity = &entities[entityCount++];
+	Entity* circleBirdEntity = CreateEntity();
 		b2BodyDef birdBodyDef = b2DefaultBodyDef();
-		birdBodyDef.type = b2_dynamicBody;
-		birdBodyDef.position = (b2Pos){ 220.0f, ground.y - slingShotExtent.y - 20.0f };
+		circleBirdEntity->massType = MASS_LIGHT;
+		birdBodyDef.type = circleBirdEntity->massType == MASS_STATIC ? b2_staticBody : b2_dynamicBody;
+		birdBodyDef.position = (b2Pos){ 220.0f, ground.y - slingShotExtent.y - 100.0f };
 		circleBirdEntity->bodyId = b2CreateBody(worldId, &birdBodyDef);
-		circleBirdEntity->shape.circle.radius = 20.0f;
 		circleBirdEntity->draw = DrawCircleEntity;
 		circleBirdEntity->color = RED;
 		circleBirdEntity->shape.circle.radius = 25.0f;
-		circleBirdEntity->massType = MASS_LIGHT;
 		circleBirdEntity->isActive = true;
 		b2ShapeDef birdShapeDef = b2DefaultShapeDef();
 		b2Circle birdCircle = { 0 };
 		birdCircle.radius = circleBirdEntity->shape.circle.radius;
 		b2CreateCircleShape(circleBirdEntity->bodyId, &birdShapeDef, &birdCircle);
-		Entity* entity = &entities[entityCount++];
+		
 
 
 
@@ -239,7 +315,7 @@ int main(void)
 
 		for (int i = 0; i < entityCount; i++)
 		{
-			Entity* entity = &entities[i];
+			Entity* entity = entities[i];
 
 			if (entity->draw != NULL && entity->isActive)
 			{
@@ -249,10 +325,17 @@ int main(void)
 
 
 
-
+		C_Remove_If();
 		EndDrawing();
 	}
+	while (entityCount > 0)
+	{
+		DestroyEntity(entities[entityCount - 1]);
+	}
 
+	b2DestroyWorld(worldId);
+
+	
 	UnloadTexture(groundTexture);
 	UnloadTexture(boxTexture);
 
