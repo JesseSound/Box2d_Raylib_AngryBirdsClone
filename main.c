@@ -266,6 +266,8 @@ void CreatePlayer(Entity* player, ShapeType newType)
 		player->color = RED;
 		player->massType = MASS_LIGHT;
 		player->shapeType = SHAPE_CIRCLE;
+		b2Shape_SetFriction(player->shapeId, 0.353f);
+		b2Shape_SetRestitution(player->shapeId, 0.27f);
 	}
 	else if (newType == SHAPE_RECTANGLE)
 	{
@@ -277,8 +279,13 @@ void CreatePlayer(Entity* player, ShapeType newType)
 		player->color = YELLOW;
 		player->massType = MASS_HEAVY;
 		player->shapeType = SHAPE_RECTANGLE;
+		b2Shape_SetFriction(player->shapeId, 0.8f);
+		b2Shape_SetRestitution(player->shapeId, 0.051f);
 	}
+	b2SurfaceMaterial material = b2Shape_GetSurfaceMaterial(player->shapeId);
+	material.rollingResistance = (newType == SHAPE_CIRCLE) ? 0.2f : 0.0f; //Because circles roll (unlike in the course work we did) i have to use Box2d rollingResistant to pretend like friction is happening  ..
 
+	b2Shape_SetSurfaceMaterial(player->shapeId, &material);
 	player->shapeType = newType;
 	b2Body_UpdateMassFromShapes(player->bodyId);
 	b2Body_SetAwake(player->bodyId, true);
@@ -372,7 +379,8 @@ int main(void)
 		entity->draw = DrawBoxEntity;
 		entity->color = DARKGREEN;
 		b2ShapeDef shapeDef = b2DefaultShapeDef();
-		b2CreatePolygonShape(entity->bodyId, &shapeDef, &groundPolygon);
+		entity->shapeId = b2CreatePolygonShape(entity->bodyId, &shapeDef, &groundPolygon);
+		b2Shape_SetFriction(entity->shapeId, 0.983f);
 	}
 
 	Entity boxEntities[BOX_COUNT] = { 0 };
@@ -401,11 +409,12 @@ int main(void)
 		entity->massType = MASS_LIGHT;
 		entity->draw = DrawBoxEntity;
 		entity->color = BROWN;
-
+		
 		b2ShapeDef shapeDef = b2DefaultShapeDef();
 		b2Polygon box = b2MakeBox(extent.x, extent.y);
 
 		entity->shapeId = b2CreatePolygonShape(entity->bodyId, &shapeDef, &box);
+		b2Shape_SetFriction(entity->shapeId, 0.8643f);
 	}
 
 #define PIGGYCOUNT 3
