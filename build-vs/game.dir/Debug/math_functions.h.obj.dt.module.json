@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "game.dir\\Debug\\math_functions.obj",
+            "outputs": [
+                "game.dir\\Debug\\math_functions.h.obj.dt.module.json",
+                "game.dir\\Debug\\math_functions.h.obj.dt.d.json"
+            ],
+            "requires": []
+        }
+    ]
+}

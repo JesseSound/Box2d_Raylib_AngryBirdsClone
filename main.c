@@ -24,6 +24,7 @@ typedef enum ShapeType
 typedef struct Player
 {
 	int score;
+	b2Pos originalPosition;
 } Player;
 
 typedef struct Pigs
@@ -46,9 +47,9 @@ float DensityGravityScaleSetUp(Mass massType)
 	case MASS_STATIC:
 		return 0.0f;
 	case MASS_LIGHT:
-		return 1.0f;
+		return 5.0f;
 	case MASS_HEAVY:
-		return 3.0f;
+		return 20.0f;
 	default:
 		return 1.0f; 
 	}
@@ -74,11 +75,11 @@ typedef struct Entity
 	{
 		Player player;
 		Pigs pigs;
-	} user_data;
+	} entity_data;
 	void (*draw)(const struct Entity* entity); //void pointer to draw function
 	void (*destroy)(struct Entity* entity); //void pointer to destroy function
 	void (*clicked)(struct Entity* entity); //void pointer to clicked function	
-	void (*on_hit)(struct Entity* entity); //void pointer to collided function
+	void (*on_hit)(struct Entity* self, struct Entity* other, float impactSpeed); //void pointer to collided function
 } Entity;
 void DrawCircleEntity(const Entity* entity)
 {
@@ -159,7 +160,9 @@ void Drag(Entity* entity)
 			originalPosition = b2Body_GetPosition(entity->bodyId);
 			mouseStart = mouse;
 			isDragging = true;
-			b2Body_Disable(entity->bodyId);
+			b2Body_SetType(entity->bodyId, b2_dynamicBody);
+			b2Body_SetGravityScale(entity->bodyId, 0.0f);
+			b2Body_SetAwake(entity->bodyId, true);
 		}
 	}
 
@@ -167,27 +170,59 @@ void Drag(Entity* entity)
 		return;
 
 	b2Pos currentPosition = {originalPosition.x + (mouse.x - mouseStart.x),originalPosition.y + (mouse.y - mouseStart.y)};
+	float groundY = GetScreenHeight() - 100.0f;
+	
 
-	b2Body_SetTransform(entity->bodyId, currentPosition,b2Body_GetRotation(entity->bodyId));
+	currentPosition.y = b2MinFloat(currentPosition.y, groundY - entity->shape.circle.radius);
+	b2Pos position = b2Body_GetPosition(entity->bodyId);
+	float mouseFollowSpeed = 25.0f; // Adjust this value to control the speed of the mouse follow
+	b2Vec2 velocity = {(currentPosition.x - position.x) * mouseFollowSpeed,(currentPosition.y - position.y) * mouseFollowSpeed};
+
+	float speed = b2Length(velocity);
+
+
+	if (speed > 250.0f) // too fast makes tunneling
+	{
+		velocity = b2MulSV(200.0f / speed, velocity);
+	}
+
+	b2Body_SetLinearVelocity(entity->bodyId, velocity);
 	
 	if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT))
 	{
-		float power = 11.0f;
+		float maxPull = 250.0f;
+		float maxSpeed = 1400.0f;
+		b2Vec2 pull = {mouseStart.x - mouse.x,mouseStart.y - mouse.y};
+		float distance;
+		b2Vec2 direction = b2GetLengthAndNormalize(&distance, pull);
 
-		b2Vec2 velocity = {
-			(originalPosition.x - currentPosition.x) * power,
-			(originalPosition.y - currentPosition.y) * power
-		};
+		float strength = b2MinFloat(distance / maxPull, 1.0f);
+		float launchSpeed = maxSpeed * strength * (0.4f + 0.6f * strength);
+		b2Vec2 launchVelocity = {direction.x * launchSpeed, direction.y * launchSpeed};
 
-		b2Body_Enable(entity->bodyId);
-		b2Body_SetType(entity->bodyId, b2_dynamicBody);
-		b2Body_SetAwake(entity->bodyId, true);
-		b2Body_SetLinearVelocity(entity->bodyId, velocity);
+		b2Body_SetGravityScale(entity->bodyId, 1.0f);
+		b2Body_SetLinearVelocity(entity->bodyId, launchVelocity);
 
 		isDragging = false;
-		entity->clicked = NULL;
 	}
 }
+
+void PlayerReset(Entity* entity)
+{
+	b2BodyId bodyId = entity->bodyId;
+
+	if (!b2Body_IsEnabled(bodyId)) {
+		b2Body_Enable(bodyId);
+	}
+	b2Body_SetLinearVelocity(bodyId, (b2Vec2) { 0, 0 });b2Body_SetAngularVelocity(bodyId, 0.0f);
+	b2Body_SetType(bodyId, b2_staticBody);
+	b2Body_SetTransform(bodyId,entity->entity_data.player.originalPosition,b2MakeRot(0.0f));
+
+	// Allow dragging again
+	//entity->clicked = Drag;
+}
+
+
 Entity* CreateEntity(void)
 {
 	if (entityCount >= MAX_ENTITIES)
@@ -249,9 +284,38 @@ void CreatePlayer(Entity* player, ShapeType newType)
 	b2Body_SetAwake(player->bodyId, true);
 }
 
+void PiggyDamage(Entity* entityA, Entity* entityB, float impactSpeed)
+{
+	if (impactSpeed > entityA->entity_data.pigs.toughness)
+	{
+		entityA->color = RED;
+		entityA->isActive = false;
+	}
+}
 
+void CheckPigCollisions(b2WorldId worldId)
+{
+	b2ContactEvents events = b2World_GetContactEvents(worldId);
 
+	for (int i = 0; i < events.hitCount; i++)
+	{
+		b2ContactHitEvent hit = events.hitEvents[i];
 
+		Entity* a = b2Shape_GetUserData(hit.shapeIdA);
+		Entity* b = b2Shape_GetUserData(hit.shapeIdB);
+		
+
+		if (a && a->isActive && a->on_hit)
+		{
+			a->on_hit(a, b, hit.approachSpeed);
+		}
+
+		if (b && b->isActive && b->on_hit)
+		{
+			b->on_hit(b, a, hit.approachSpeed);
+		}
+	}
+}
 #define GROUND_COUNT 14
 #define BOX_COUNT 10
 
@@ -313,35 +377,72 @@ int main(void)
 
 	Entity boxEntities[BOX_COUNT] = { 0 };
 	int boxIndex = 0;
-	for (int i = 0; i < 4; ++i)
+	for (int i = 0; i < 7; i++)
 	{
-		float y = ground.y - 20.0f - boxExtent.y - 2.5f * i * boxExtent.y;
+		bool isRoof = (i == 6);
 
-		for (int j = i; j < 4; ++j)
-		{
-			float x = 0.5f * width + (3.0f * j - i - 1.0f) * boxExtent.x;
-			assert(boxIndex < BOX_COUNT);
+		b2Vec2 extent = isRoof ? (b2Vec2) { 206.0f, 28.0f } : (b2Vec2) { 38.0f, 52.0f };
 
-			Entity* entity = CreateEntity();
-			b2BodyDef bodyDef = b2DefaultBodyDef();
-			entity->shape.rectangle.AABBExtent = boxExtent;
-			entity->massType = MASS_LIGHT;
-			bodyDef.type = entity->massType == MASS_STATIC ? b2_staticBody : b2_dynamicBody;
-			bodyDef.position = (b2Vec2){ x, y };
-			entity->bodyId = b2CreateBody(worldId, &bodyDef);
-			entity->texture = boxTexture;
-			entity->extent = boxExtent;
-			entity->isActive = true;
-			b2ShapeDef shapeDef = b2DefaultShapeDef();
-			b2CreatePolygonShape(entity->bodyId, &shapeDef, &boxPolygon);
-			entity->draw = DrawBoxEntity;
-			entity->color = BROWN;
-			boxIndex += 1;
+		float x = width * 0.625f;
+		float y = ground.y - (i / 2) * 104.0f - extent.y;
+
+		if (!isRoof) {
+			x += (i % 2 == 0) ? -168.0f : 168.0f;
 		}
+		Entity* entity = CreateEntity();
+
+		b2BodyDef bodyDef = b2DefaultBodyDef();
+		bodyDef.type = b2_dynamicBody;
+		bodyDef.position = (b2Pos){ x, y };
+
+		entity->bodyId = b2CreateBody(worldId, &bodyDef);
+		entity->shape.rectangle.AABBExtent = extent;
+		entity->shapeType = SHAPE_RECTANGLE;
+		entity->massType = MASS_LIGHT;
+		entity->draw = DrawBoxEntity;
+		entity->color = BROWN;
+
+		b2ShapeDef shapeDef = b2DefaultShapeDef();
+		b2Polygon box = b2MakeBox(extent.x, extent.y);
+
+		entity->shapeId = b2CreatePolygonShape(entity->bodyId, &shapeDef, &box);
 	}
 
+#define PIGGYCOUNT 3
+	for (int i = 0; i < PIGGYCOUNT; i++)
+	{
+		float radius = 46.0f;
+		float x = width * 0.625f;
+		float y = ground.y - radius;
 
+		if (i == 2){
+			y -= (3.0f * 104.0f) + 56.0f;
+		}
+		else {
+			x += (i == 0) ? -56.0f : 56.0f;
+		}
+		Entity* entity = CreateEntity();
 
+		b2BodyDef bodyDef = b2DefaultBodyDef();
+		bodyDef.type = b2_dynamicBody;
+		bodyDef.position = (b2Pos){ x, y };
+		
+		entity->bodyId = b2CreateBody(worldId, &bodyDef);
+		entity->shape.circle.radius = radius;
+		entity->shapeType = SHAPE_CIRCLE;
+		entity->massType = MASS_LIGHT;
+		entity->draw = DrawCircleEntity;
+		entity->color = LIME;
+		entity->entity_data.pigs.toughness = GetRandomValue(4, 9);
+		entity->entity_data.pigs.scoreValue = GetRandomValue(10, 50);;
+		b2ShapeDef shapeDef = b2DefaultShapeDef();
+		shapeDef.enableHitEvents = true;
+		shapeDef.userData = entity; 
+		b2Circle circle = { 0 };
+		circle.radius = radius;
+		entity->on_hit = PiggyDamage;
+		entity->shapeId = b2CreateCircleShape(entity->bodyId, &shapeDef, &circle);
+	}
 	Entity* slingshotEntity = CreateEntity();
 		b2BodyDef slingShotBodyDef = b2DefaultBodyDef();
 		b2Vec2 slingShotExtent = { 10.0f, 60.0f };
@@ -373,7 +474,7 @@ int main(void)
 		birdCircle.radius = playerBirdEntity->shape.circle.radius;
 		playerBirdEntity->shapeId = b2CreateCircleShape(playerBirdEntity->bodyId, &birdShapeDef, &birdCircle);
 		CreatePlayer(playerBirdEntity, SHAPE_CIRCLE);
-
+		playerBirdEntity->entity_data.player.originalPosition = birdBodyDef.position; 
 
 
 
@@ -399,8 +500,12 @@ int main(void)
 				CreatePlayer(playerBirdEntity, SHAPE_RECTANGLE);
 			}
 			b2World_Step(worldId, deltaTime, 4);
+			CheckPigCollisions(worldId);
 		}
-		
+		if (IsKeyPressed(KEY_R))
+		{
+			PlayerReset(playerBirdEntity);
+		}
 		BeginDrawing();
 		ClearBackground(DARKGRAY);
 
@@ -422,6 +527,9 @@ int main(void)
 				{
 					entity->clicked(entity);
 				}
+				if (entity->shapeType == SHAPE_CIRCLE)
+					DrawText(TextFormat("Velocity: %.2f", b2Body_GetLinearVelocity(entity->bodyId).x), (int)b2Body_GetPosition(entity->bodyId).x - 40, (int)b2Body_GetPosition(entity->bodyId).y - 10, 20, BLACK);
+				
 			}
 		}
 

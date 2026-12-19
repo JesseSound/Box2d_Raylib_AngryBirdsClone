@@ -1,0 +1,25 @@
+{
+    "Version": "1.2",
+    "Data": {
+        "Source": "c:\\users\\jessw\\documents\\raylibprojects\\box2d-raylib-main\\box2d-raylib-main\\build-vs\\_deps\\box2d-src\\include\\box2d\\math_functions.h",
+        "ProvidedModule": "",
+        "Includes": [
+            "c:\\users\\jessw\\documents\\raylibprojects\\box2d-raylib-main\\box2d-raylib-main\\build-vs\\_deps\\box2d-src\\include\\box2d\\base.h",
+            "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\stdbool.h",
+            "c:\\program files (x86)\\windows kits\\10\\include\\10.0.28000.0\\ucrt\\stddef.h",
+            "c:\\program files (x86)\\windows kits\\10\\include\\10.0.28000.0\\ucrt\\corecrt.h",
+            "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\vcruntime.h",
+            "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\sal.h",
+            "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\concurrencysal.h",
+            "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\vadefs.h",
+            "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.52.37025\\include\\stdint.h",
+            "c:\\users\\jessw\\documents\\raylibprojects\\box2d-raylib-main\\box2d-raylib-main\\build-vs\\_deps\\box2d-src\\include\\box2d\\config.h",
+            "c:\\users\\jessw\\documents\\raylibprojects\\box2d-raylib-main\\box2d-raylib-main\\build-vs\\_deps\\box2d-src\\include\\box2d\\math_types.h",
+            "c:\\program files (x86)\\windows kits\\10\\include\\10.0.28000.0\\ucrt\\float.h",
+            "c:\\program files (x86)\\windows kits\\10\\include\\10.0.28000.0\\ucrt\\math.h",
+            "c:\\program files (x86)\\windows kits\\10\\include\\10.0.28000.0\\ucrt\\corecrt_math.h"
+        ],
+        "ImportedModules": [],
+        "ImportedHeaderUnits": []
+    }
+}
