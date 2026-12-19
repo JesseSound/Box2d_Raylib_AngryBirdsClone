@@ -1,0 +1,13 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/Users/jessw/Documents/RaylibProjects/box2d-raylib-main/box2d-raylib-main/build-vs/cmake_install.cmake",
+		"C:/Users/jessw/Documents/RaylibProjects/box2d-raylib-main/box2d-raylib-main/build-vs/_deps/box2d-build/cmake_install.cmake",
+		"C:/Users/jessw/Documents/RaylibProjects/box2d-raylib-main/box2d-raylib-main/build-vs/_deps/box2d-build/src/cmake_install.cmake",
+		"C:/Users/jessw/Documents/RaylibProjects/box2d-raylib-main/box2d-raylib-main/build-vs/_deps/raylib-build/cmake_install.cmake",
+		"C:/Users/jessw/Documents/RaylibProjects/box2d-raylib-main/box2d-raylib-main/build-vs/_deps/raylib-build/raylib/cmake_install.cmake",
+		"C:/Users/jessw/Documents/RaylibProjects/box2d-raylib-main/box2d-raylib-main/build-vs/_deps/raylib-build/raylib/external/glfw/cmake_install.cmake",
+		"C:/Users/jessw/Documents/RaylibProjects/box2d-raylib-main/box2d-raylib-main/build-vs/_deps/raylib-build/raylib/external/glfw/src/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

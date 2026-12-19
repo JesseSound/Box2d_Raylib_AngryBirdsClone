@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="18.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\raylib-subbuild\CMakeFiles\638629fde1a87ab843d71f2b474d3848\generate.stamp.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{577F5D55-0602-391E-99F3-1307B9F49773}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

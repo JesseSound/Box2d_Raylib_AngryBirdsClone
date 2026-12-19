@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project>
+  <ProjectOutputs>
+    <ProjectOutput>
+      <FullPath>C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-subbuild\x64\Debug\ZERO_CHECK</FullPath>
+    </ProjectOutput>
+    <ProjectOutput>
+      <FullPath>C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-subbuild\x64\Debug\box2d-populate</FullPath>
+    </ProjectOutput>
+  </ProjectOutputs>
+  <ContentFiles />
+  <SatelliteDlls />
+  <NonRecipeFileRefs />
+</Project>

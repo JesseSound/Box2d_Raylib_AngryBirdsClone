@@ -1,0 +1,279 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="18.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\aabb.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\arena_allocator.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\bitset.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\body.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\broad_phase.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\chain_builder.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\constraint_graph.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\contact_solver.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\contact_solver_w4.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\contact_solver_w8.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\contact.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\core.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\distance_joint.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\distance.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\dynamic_tree.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\geometry.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\hull.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\id_pool.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\island.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\joint.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\manifold.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\math_functions.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\motion_lock_joint.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\motor_joint.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\mover_joint.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\mover.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\physics_world.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\pogo_joint.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\prismatic_joint.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\recording.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\replay.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\revolute_joint.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\scheduler.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\sensor.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\shape.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\simd.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\snapshot.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\solver_set.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\solver.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\table.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\task.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\timer.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\types.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\weld_joint.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\wheel_joint.c">
+      <Filter>src</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\aabb.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\arena_allocator.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\bitset.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\body.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\broad_phase.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\constraint_graph.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\contact_solver.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\contact_solver_wide.inl">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\contact.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\container.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\core.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\dynamic_tree.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\id_pool.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\island.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\joint.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\physics_world.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\platform.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\qsort.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\recording_ops.inl">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\recording.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\replay.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\scheduler.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\sensor.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\shape.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\simd.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\snapshot.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\solver_set.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\solver.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\table.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\task.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\verstable.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\include\box2d\base.h">
+      <Filter>include\box2d</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\include\box2d\box2d.h">
+      <Filter>include\box2d</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\include\box2d\collision.h">
+      <Filter>include\box2d</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\include\box2d\config.h">
+      <Filter>include\box2d</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\include\box2d\constants.h">
+      <Filter>include\box2d</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\include\box2d\id.h">
+      <Filter>include\box2d</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\include\box2d\math_functions.h">
+      <Filter>include\box2d</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\include\box2d\math_types.h">
+      <Filter>include\box2d</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\include\box2d\types.h">
+      <Filter>include\box2d</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Natvis Include="C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\box2d-src\src\box2d.natvis" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="include">
+      <UniqueIdentifier>{0B94AFAF-CA08-38C0-82B5-699D8752198A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="include\box2d">
+      <UniqueIdentifier>{F6A18511-3197-31D4-8CBB-08907AF86B5D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src">
+      <UniqueIdentifier>{221EF01D-11AA-33CA-8332-8EE8272E9EA9}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

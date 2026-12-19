@@ -1,0 +1,10 @@
+^C:\USERS\JESSW\DOCUMENTS\RAYLIBPROJECTS\BOX2D-RAYLIB-MAIN\BOX2D-RAYLIB-MAIN\BUILD-VS\_DEPS\RAYLIB-SUBBUILD\CMAKEFILES\638629FDE1A87AB843D71F2B474D3848\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/jessw/Documents/RaylibProjects/box2d-raylib-main/box2d-raylib-main/build-vs/_deps/raylib-subbuild -BC:/Users/jessw/Documents/RaylibProjects/box2d-raylib-main/box2d-raylib-main/build-vs/_deps/raylib-subbuild --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file C:/Users/jessw/Documents/RaylibProjects/box2d-raylib-main/box2d-raylib-main/build-vs/_deps/raylib-subbuild/raylib-populate.slnx
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

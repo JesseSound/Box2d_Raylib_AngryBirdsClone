@@ -1,0 +1,14 @@
+# Target labels
+ raylib-populate
+# Source files and their labels
+C:/Users/jessw/Documents/RaylibProjects/box2d-raylib-main/box2d-raylib-main/build-vs/_deps/raylib-subbuild/CMakeFiles/raylib-populate
+C:/Users/jessw/Documents/RaylibProjects/box2d-raylib-main/box2d-raylib-main/build-vs/_deps/raylib-subbuild/CMakeFiles/638629fde1a87ab843d71f2b474d3848/raylib-populate.rule
+C:/Users/jessw/Documents/RaylibProjects/box2d-raylib-main/box2d-raylib-main/build-vs/_deps/raylib-subbuild/CMakeFiles/489334568a1b968b4d27c74cda4aed8d/raylib-populate-complete.rule
+C:/Users/jessw/Documents/RaylibProjects/box2d-raylib-main/box2d-raylib-main/build-vs/_deps/raylib-subbuild/CMakeFiles/837cb96674bfe6b29f8a87d8a61be0c7/raylib-populate-build.rule
+C:/Users/jessw/Documents/RaylibProjects/box2d-raylib-main/box2d-raylib-main/build-vs/_deps/raylib-subbuild/CMakeFiles/837cb96674bfe6b29f8a87d8a61be0c7/raylib-populate-configure.rule
+C:/Users/jessw/Documents/RaylibProjects/box2d-raylib-main/box2d-raylib-main/build-vs/_deps/raylib-subbuild/CMakeFiles/837cb96674bfe6b29f8a87d8a61be0c7/raylib-populate-download.rule
+C:/Users/jessw/Documents/RaylibProjects/box2d-raylib-main/box2d-raylib-main/build-vs/_deps/raylib-subbuild/CMakeFiles/837cb96674bfe6b29f8a87d8a61be0c7/raylib-populate-install.rule
+C:/Users/jessw/Documents/RaylibProjects/box2d-raylib-main/box2d-raylib-main/build-vs/_deps/raylib-subbuild/CMakeFiles/837cb96674bfe6b29f8a87d8a61be0c7/raylib-populate-mkdir.rule
+C:/Users/jessw/Documents/RaylibProjects/box2d-raylib-main/box2d-raylib-main/build-vs/_deps/raylib-subbuild/CMakeFiles/837cb96674bfe6b29f8a87d8a61be0c7/raylib-populate-patch.rule
+C:/Users/jessw/Documents/RaylibProjects/box2d-raylib-main/box2d-raylib-main/build-vs/_deps/raylib-subbuild/CMakeFiles/837cb96674bfe6b29f8a87d8a61be0c7/raylib-populate-test.rule
+C:/Users/jessw/Documents/RaylibProjects/box2d-raylib-main/box2d-raylib-main/build-vs/_deps/raylib-subbuild/CMakeFiles/837cb96674bfe6b29f8a87d8a61be0c7/raylib-populate-update.rule
