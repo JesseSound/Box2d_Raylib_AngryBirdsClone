@@ -1,0 +1,9 @@
+﻿  Building Custom Rule C:/Users/jessw/Documents/RaylibProjects/box2d-raylib-main/box2d-raylib-main/build-vs/_deps/raylib-src/src/CMakeLists.txt
+  rcore.c
+  rshapes.c
+  rtext.c
+  rtextures.c
+  raudio.c
+  rmodels.c
+  Generating Code...
+  raylib.vcxproj -> C:\Users\jessw\Documents\RaylibProjects\box2d-raylib-main\box2d-raylib-main\build-vs\_deps\raylib-build\raylib\Debug\raylib.lib

@@ -3,36 +3,76 @@
 
 #include <assert.h>
 
-// This shows how to use Box2D v3 with raylib.
-// It also show how to use Box2D with pixel units.
+
+typedef struct CircularEntity
+{
+	float radius;
+	
+} CircularEntity;
+
+typedef struct RectangularEntity
+{
+	Vector2 extent;
+	b2Vec2 AABBExtent;
+
+} RectangularEntity;
+
+
+typedef enum Mass
+{
+	MASS_STATIC,
+	MASS_LIGHT,
+	MASS_HEAVY
+} Mass;
+
+
 
 typedef struct Entity
 {
 	b2BodyId bodyId;
 	b2Vec2 extent;
 	Texture texture;
+	Color color;
+	bool isActive;
+	b2BodyDef bodyDef;
+	Mass massType;
+	union //babies first C union
+	{
+		CircularEntity circle;
+		RectangularEntity rectangle;
+	} shape;
+	void (*draw)(const struct Entity* entity); //void pointer to draw function
+
 } Entity;
-
-void DrawEntity(const Entity* entity)
+void DrawCircleEntity(const Entity* entity)
 {
-	// The boxes were created centered on the bodies, but raylib draws textures starting at the top left corner.
-	// b2Body_GetWorldPoint gets the top left corner of the box accounting for rotation.
-	b2Vec2 p = b2Body_GetWorldPoint(entity->bodyId, (b2Vec2) { -entity->extent.x, -entity->extent.y });
-	b2Rot rotation = b2Body_GetRotation(entity->bodyId);
-	float radians = b2Rot_GetAngle(rotation);
-
-	Vector2 ps = {p.x, p.y};
-	DrawTextureEx(entity->texture, ps, RAD2DEG * radians, 1.0f, WHITE);
-
-	// I used these circles to ensure the coordinates are correct
-	//DrawCircleV(ps, 5.0f, BLACK);
-	//p = b2Body_GetWorldPoint(entity->bodyId, (b2Vec2){0.0f, 0.0f});
-	//ps = (Vector2){ p.x, p.y };
-	//DrawCircleV(ps, 5.0f, BLUE);
-	//p = b2Body_GetWorldPoint(entity->bodyId, (b2Vec2){ entity->extent.x, entity->extent.y });
-	//ps = (Vector2){ p.x, p.y };
-	//DrawCircleV(ps, 5.0f, RED);
+	DrawCircleV((Vector2) { b2Body_GetPosition(entity->bodyId).x, b2Body_GetPosition(entity->bodyId).y }, entity->extent.x, entity->color);
 }
+
+void DrawBoxEntity(const Entity* entity)
+{
+	DrawRectangle( b2Body_GetPosition(entity->bodyId).x, b2Body_GetPosition(entity->bodyId).y , entity->extent.x * 2.0f, entity->extent.y * 2.0f , entity->color);
+}
+//void DrawEntity(const Entity* entity)
+//{
+//	// The boxes were created centered on the bodies, but raylib draws textures starting at the top left corner.
+//	// b2Body_GetWorldPoint gets the top left corner of the box accounting for rotation.
+//	b2Vec2 p = b2Body_GetWorldPoint(entity->bodyId, (b2Vec2) { -entity->extent.x, -entity->extent.y });
+//	b2Rot rotation = b2Body_GetRotation(entity->bodyId);
+//	float radians = b2Rot_GetAngle(rotation);
+//
+//	Vector2 ps = {p.x, p.y};
+//	DrawTextureEx(entity->texture, ps, RAD2DEG * radians, 1.0f, WHITE);
+//
+//	// I used these circles to ensure the coordinates are correct
+//	//DrawCircleV(ps, 5.0f, BLACK);
+//	//p = b2Body_GetWorldPoint(entity->bodyId, (b2Vec2){0.0f, 0.0f});
+//	//ps = (Vector2){ p.x, p.y };
+//	//DrawCircleV(ps, 5.0f, BLUE);
+//	//p = b2Body_GetWorldPoint(entity->bodyId, (b2Vec2){ entity->extent.x, entity->extent.y });
+//	//ps = (Vector2){ p.x, p.y };
+//	//DrawCircleV(ps, 5.0f, RED);
+//}
 
 #define GROUND_COUNT 14
 #define BOX_COUNT 10
@@ -40,7 +80,7 @@ void DrawEntity(const Entity* entity)
 int main(void)
 {
 	int width = 1920, height = 1080;
-	InitWindow(width, height, "box2d-raylib");
+	InitWindow(width, height, "Angry Birds");
 
 	SetTargetFPS(60);
 
@@ -90,7 +130,7 @@ int main(void)
 
 		for (int j = i; j < 4; ++j)
 		{
-			float x = 0.5f * width + (3.0f * j - i - 3.0f) * boxExtent.x;
+			float x = 0.5f * width + (3.0f * j - i - 16.0f) * boxExtent.x;
 			assert(boxIndex < BOX_COUNT);
 
 			Entity* entity = boxEntities + boxIndex;
@@ -102,7 +142,8 @@ int main(void)
 			entity->extent = boxExtent;
 			b2ShapeDef shapeDef = b2DefaultShapeDef();
 			b2CreatePolygonShape(entity->bodyId, &shapeDef, &boxPolygon);
-
+			entity->draw = DrawBoxEntity;
+			entity->color = GREEN;
 			boxIndex += 1;
 		}
 	}
@@ -132,12 +173,20 @@ int main(void)
 
 		for (int i = 0; i < GROUND_COUNT; ++i)
 		{
-			DrawEntity(groundEntities + i);
+			Entity* entity = groundEntities + i;
+			if (entity->draw != NULL)
+			{
+				entity->draw(entity);
+			}
 		}
 
 		for (int i = 0; i < BOX_COUNT; ++i)
 		{
-			DrawEntity(boxEntities + i);
+			Entity* entity = boxEntities + i;
+			if (entity->draw != NULL)
+			{
+				entity->draw(entity);
+			}
 		}
 
 		EndDrawing();
